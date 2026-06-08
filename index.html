@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Cotejo - APE</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #93dd84; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #ffffff; padding: 30px; border-radius: 15px; border-top: 8px solid #004d26; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        /* Estilos del Encabezado con imagen */
+        .header-box { text-align: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid #eee; }
+        .header-box img { max-width: 200px; height: auto; margin-bottom: 10px; }
+        
+        h1 { color: #004d26; margin: 0; }
+        .form-header { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background-color: #004d26; color: white; padding: 12px; }
+        td { border: 1px solid #3247be; padding: 10px; text-align: center; }
+        .indicador-text { text-align: left; }
+        .actions { margin-top: 20px; display: flex; gap: 10px; }
+        button { padding: 10px 15px; border: none; cursor: pointer; color: white; border-radius: 4px; }
+        .btn-reg { background-color: #2e7d32; }
+        .btn-excel { background-color: #1976d2; }
+        .btn-borrar { background-color: #d32f2f; }
+        #resultado { margin: 20px 0; padding: 15px; background: #e8f5e9; border-left: 5px solid #2e7d32; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-box">
+        <img src="aula.jpg" alt="Aula">
+        <h1>Calificar un trabajo grupal</h1>
+        <h2>Evaluación de aprendizaje</h2>
+    </div>
+
+    <div class="form-header">
+        <div><label>Nombre:</label><br><input type="text" id="nombre" value="Emily Betsabe Poma Quizhpe"></div>
+        <div><label>Fecha:</label><br><input type="date" id="fecha" value="2026-05-28"></div>
+        <div><label>Actividad:</label><br><input type="text" id="actividad" value="APE"></div>
+    </div>
+    
+    <table>
+        <thead><tr><th class="indicador-text">Indicadores</th><th>Sí</th><th>No</th></tr></thead>
+        <tbody id="tablaCuerpo"></tbody>
+    </table>
+
+    <div class="actions">
+        <button class="btn-reg" onclick="registrar()">Registrar respuesta</button>
+        <button class="btn-excel" onclick="descargarExcel()">Descargar CSV</button>
+        <button class="btn-borrar" onclick="borrarRegistros()">Borrar registros</button>
+    </div>
+
+    <div id="resultado"></div>
+    <h3>Registros guardados</h3>
+    <table id="tablaRegistros">
+        <thead><tr><th>Nombre</th><th>Fecha</th><th>Puntaje</th><th>Interpretación</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    // ... (Tu script permanece igual)
+    const indicadores = [
+        "Participa activamente en el desarrollo del trabajo grupal.",
+        "Cumple con las actividades y responsabilidades asignadas.",
+        "Aporta ideas y soluciones durante el trabajo en equipo.",
+        "El grupo presenta información clara y relacionada con el tema.",
+        "El trabajo evidencia creatividad y buena presentación.",
+        "El trabajo cumple con las instrucciones dadas.",
+        "Presentan un trabajo original y sin plagio.",
+        "Incluye imágenes, ejemplos o recursos de apoyo.",
+        "Entrega sus actividades a tiempo.",
+        "Presentan referencias bibliográficas o fuentes de información."
+    ];
+
+    const tbody = document.getElementById('tablaCuerpo');
+    indicadores.forEach((ind, i) => {
+        tbody.innerHTML += `<tr>
+            <td class="indicador-text">${i+1}. ${ind}</td>
+            <td><input type="radio" name="p${i}" value="1"></td>
+            <td><input type="radio" name="p${i}" value="0"></td>
+        </tr>`;
+    });
+
+    function registrar() {
+        let total = 0, count = 0;
+        for(let i=0; i<indicadores.length; i++) {
+            let val = document.querySelector(`input[name="p${i}"]:checked`);
+            if(val) { total += parseInt(val.value); count++; }
+        }
+        if(count < indicadores.length) return alert("Responda todos los indicadores.");
+
+        let inter = total >= 8 ? "Excelente" : "A mejorar";
+        document.getElementById('resultado').style.display = "block";
+        document.getElementById('resultado').innerHTML = `Puntaje total: ${total} / ${indicadores.length} | Interpretación: ${inter}`;
+
+        const regTbody = document.querySelector('#tablaRegistros tbody');
+        regTbody.innerHTML += `<tr><td>${document.getElementById('nombre').value}</td>
+        <td>${document.getElementById('fecha').value}</td><td>${total}</td><td>${inter}</td></tr>`;
+    }
+
+    function borrarRegistros() { document.querySelector('#tablaRegistros tbody').innerHTML = ""; }
+
+    function descargarExcel() {
+        let table = document.getElementById("tablaRegistros");
+        let csv = ["Nombre,Fecha,Puntaje,Interpretación"];
+        for (let i = 0, row; row = table.rows[i]; i++) {
+            let col = [];
+            for (let j = 0, cell; cell = row.cells[j]; j++) col.push(cell.innerText);
+            csv.push(col.join(","));
+        }
+        let a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8," + encodeURI(csv.join("\n"));
+        a.download = "registros.csv";
+        a.click();
+    }
+</script>
+</body>
+</html>
